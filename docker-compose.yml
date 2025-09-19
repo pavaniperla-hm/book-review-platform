@@ -1,0 +1,49 @@
+version: "3.8"
+services:
+  mongo:
+    image: mongo:6
+    container_name: local-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  books-service:
+    build: ./books-service
+    container_name: books-service
+    ports:
+      - "4000:4000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/bookreviews
+      - PORT=4000
+      - CORS_ORIGIN=http://localhost:3000
+    depends_on:
+      - mongo
+
+  reviews-service:
+    build: ./reviews-service
+    container_name: reviews-service
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/bookreviews
+      - PORT=5000
+      - CORS_ORIGIN=http://localhost:3000
+    depends_on:
+      - mongo
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend
+    ports:
+      - "3000:80"
+    environment:
+      - REACT_APP_BOOKS_API=http://books-service:4000
+      - REACT_APP_REVIEWS_API=http://reviews-service:5000
+    depends_on:
+      - books-service
+      - reviews-service
+
+volumes:
+  mongo-data:
