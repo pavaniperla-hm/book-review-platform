@@ -1,0 +1,49 @@
+version: "3.8"
+
+services:
+  mongo:
+    image: mongo:6
+    container_name: brp-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  books-service:
+    build:
+      context: ./books-service
+    image: book-review-books-local:latest
+    container_name: brp-books
+    ports:
+      - "4000:4000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/bookreviews
+    depends_on:
+      - mongo
+
+  reviews-service:
+    build:
+      context: ./reviews-service
+    image: book-review-reviews-local:latest
+    container_name: brp-reviews
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/bookreviews
+    depends_on:
+      - mongo
+
+  frontend:
+    build:
+      context: ./frontend
+    image: book-review-frontend-local:latest
+    container_name: brp-frontend
+    ports:
+      - "3000:80"    # map host 3000 to nginx port 80
+    depends_on:
+      - books-service
+      - reviews-service
+
+volumes:
+  mongo-data:

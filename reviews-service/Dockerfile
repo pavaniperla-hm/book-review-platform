@@ -1,16 +1,8 @@
-# Dockerfile for Node services (books-service and reviews-service)
+# books-service/Dockerfile
 FROM node:18-alpine
-
 WORKDIR /app
-
-# copy package.json first to leverage layer caching
 COPY package*.json ./
-
-RUN npm install --production
-
+RUN npm ci --only=production
 COPY . .
-
 EXPOSE 5000
-
-# For books-service, pass CMD via compose or keep generic:
 CMD ["node", "index.js"]
